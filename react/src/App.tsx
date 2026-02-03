@@ -3,7 +3,7 @@ import { DiditSdk } from "@didit-protocol/sdk-web";
 import type { DiditSdkState, VerificationEventData, VerificationResult } from "@didit-protocol/sdk-web";
 import "./App.css";
 
-const UNILINK_URL = "https://verify.didit.me/session/KCOGFaDtUsjy";
+const UNILINK_URL = "https://verify.didit.me/u/qmL8aoowSJu2HKgbmPfxOg";
 
 interface EventLog {
   id: number;

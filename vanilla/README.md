@@ -2,7 +2,13 @@
 
 Vanilla HTML/JavaScript demo for the Didit Web SDK identity verification.
 
+Check for details about how the sdk works
+https://github.com/didit-protocol/sdk-web
+
 ## Setup
+
+Get your UniLink URL from the [Didit Console](https://business.didit.me) → Your Workflow → Copy Link.
+Update UNILINK_URL in the index.html (script section)
 
 ```bash
 # Install and run
@@ -11,7 +17,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:3001
+Open http://localhost:3000
 
 ## SDK Integration
 
@@ -47,20 +53,6 @@ Open http://localhost:3001
     });
   }
 </script>
-```
-
-## Features
-
-- Two integration methods: UniLink URL and Backend Session
-- Event counters by category (Flow, Media, Verification, Status)
-- Live event stream
-- Floating event panel (visible during verification)
-- Full result JSON display
-
-## Scripts
-
-```bash
-npm start    # Start server on port 3001
 ```
 
 ## Tech Stack

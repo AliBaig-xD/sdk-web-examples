@@ -1,0 +1,766 @@
+<div class="bg-gradient"></div>
+<header>
+  <a href="#" class="logo"
+    ><span class="logo-icon"
+      ><svg viewBox="0 0 32 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M27.3867 24.2521V14.7479C27.3867 8.59387 22.1096 3.60504 15.6 3.60504C9.09039 3.60504 3.81332 8.59387 3.81332 14.7479V24.2521C3.81332 30.4061 9.09039 35.395 15.6 35.395C22.1096 35.395 27.3867 30.4061 27.3867 24.2521ZM15.6 0C6.98435 0 0 6.60286 0 14.7479V24.2521C0 32.3971 6.98435 39 15.6 39C24.2156 39 31.2 32.3971 31.2 24.2521V14.7479C31.2 6.60286 24.2156 0 15.6 0Z"
+          fill="url(#didit_gradient_angular)"
+        />
+        <defs>
+          <linearGradient
+            id="didit_gradient_angular"
+            x1="15.6"
+            y1="0"
+            x2="1.43"
+            y2="35.64"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stop-color="#493dd1" />
+            <stop offset="0.5" stop-color="#2667ff" />
+            <stop offset="1" stop-color="#9ecffb" />
+          </linearGradient>
+        </defs></svg></span
+    >Didit SDK Demo</a
+  >
+  <span class="badge">Angular 21</span>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Identity Verification Demo</h1>
+    <p>
+      Test the Didit Web SDK with Angular. Showcases the SDK's granular event
+      system.
+    </p>
+  </div>
+
+  <div class="cards-grid">
+    <!-- UniLink Card -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+            />
+            <path
+              d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+            />
+          </svg>
+        </div>
+        <h2>UniLink URL</h2>
+      </div>
+      <p>
+        Start verification using a UniLink URL. No backend required - the
+        simplest integration method.
+      </p>
+
+      <div class="info-box">Using test UniLink: <code>didit.me</code></div>
+
+      <button
+        class="btn"
+        (click)="startVerification()"
+        [disabled]="unilinkBtnDisabled || workflowBtnDisabled"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+          <polyline points="10 17 15 12 10 7" />
+          <line x1="15" y1="12" x2="3" y2="12" />
+        </svg>
+        Start with UniLink
+      </button>
+      <div class="toggle-switch-container">
+        <span class="toggle-switch-label">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          Embedded mode
+        </span>
+        <div
+          class="toggle-switch"
+          [class.active]="embeddedModeUnilink"
+          (click)="embeddedModeUnilink = !embeddedModeUnilink"
+        ></div>
+      </div>
+      <div class="status-container">
+        <div class="status-row">
+          <span class="status-label">SDK State</span>
+          <span class="status-value">
+            <span class="status-dot" [class]="status"></span>
+            {{ status }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- API Integration Card -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <line x1="9" y1="9" x2="15" y2="9" />
+            <line x1="9" y1="15" x2="15" y2="15" />
+          </svg>
+        </div>
+        <h2>API Integration</h2>
+      </div>
+      <p>Create a verification session using the Didit API.</p>
+
+      <div class="form-group">
+        <label for="workflow-id">Workflow ID</label>
+        <input
+          type="text"
+          id="workflow-id"
+          [(ngModel)]="workflowId"
+          placeholder="e.g., d71d0b41-5da4-4ea8-9e84-0455ea477719"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="api-key"
+          >API Key (from
+          <a
+            href="https://business.didit.me"
+            target="_blank"
+            style="color: var(--accent-hover)"
+            >Didit Console</a
+          >)</label
+        >
+        <input
+          type="text"
+          id="api-key"
+          [(ngModel)]="apiKey"
+          placeholder="Your API key"
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Advanced Options Toggle -->
+      <button
+        type="button"
+        class="advanced-toggle"
+        [class.active]="advancedOpen"
+        (click)="toggleAdvancedOptions()"
+      >
+        <svg
+          class="toggle-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+        <span>Advanced Options</span>
+        <span class="toggle-badge">Session Creation API</span>
+      </button>
+
+      <!-- Advanced Options Panel -->
+      @if (advancedOpen) {
+      <div class="advanced-panel visible">
+        <!-- Session Options -->
+        <div class="advanced-section">
+          <div class="section-header">
+            <span>Session Options</span
+            ><span class="section-badge">Tracking</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="vendor-data">Vendor Data</label>
+              <input
+                type="text"
+                id="vendor-data"
+                [(ngModel)]="vendorData"
+                placeholder="e.g., user-123"
+              />
+            </div>
+            <div class="form-group">
+              <label for="callback-url">Callback URL</label>
+              <input
+                type="url"
+                id="callback-url"
+                [(ngModel)]="callbackUrl"
+                placeholder="https://your-site.com/callback"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="callback-method">Callback Method</label>
+            <select id="callback-method" [(ngModel)]="callbackMethod">
+              <option value="">Default</option>
+              <option value="initiator">Initiator</option>
+              <option value="completer">Completer</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Contact Details -->
+        <div class="advanced-section">
+          <div class="section-header">
+            <span>Contact Details</span
+            ><span class="section-badge">Pre-fill</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contact-email">Email</label>
+              <input
+                type="email"
+                id="contact-email"
+                [(ngModel)]="contactEmail"
+                placeholder="user@example.com"
+              />
+            </div>
+            <div class="form-group">
+              <label for="contact-phone">Phone</label>
+              <input
+                type="tel"
+                id="contact-phone"
+                [(ngModel)]="contactPhone"
+                placeholder="+14155552671"
+              />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group checkbox-group">
+              <input
+                type="checkbox"
+                id="send-notifications"
+                [(ngModel)]="sendNotifications"
+              />
+              <label for="send-notifications">Send notifications</label>
+            </div>
+            <div class="form-group">
+              <label for="email-lang">Email Language</label>
+              <select id="email-lang" [(ngModel)]="emailLang">
+                <option value="">Auto</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expected Details -->
+        <div class="advanced-section">
+          <div class="section-header">
+            <span>Expected Details</span
+            ><span class="section-badge">Cross-validation</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input
+                type="text"
+                [(ngModel)]="expectedFirstname"
+                placeholder="John"
+              />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input
+                type="text"
+                [(ngModel)]="expectedLastname"
+                placeholder="Doe"
+              />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date of Birth</label>
+              <input type="date" [(ngModel)]="expectedDob" />
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select [(ngModel)]="expectedGender">
+                <option value="">N/A</option>
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nationality (ISO)</label>
+              <input
+                type="text"
+                [(ngModel)]="expectedNationality"
+                placeholder="USA"
+                maxlength="3"
+              />
+            </div>
+            <div class="form-group">
+              <label>Country (ISO)</label>
+              <input
+                type="text"
+                [(ngModel)]="expectedCountry"
+                placeholder="USA"
+                maxlength="3"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <input
+              type="text"
+              [(ngModel)]="expectedAddress"
+              placeholder="123 Main St"
+            />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ID Number</label>
+              <input
+                type="text"
+                [(ngModel)]="expectedIdNumber"
+                placeholder="Document ID"
+              />
+            </div>
+            <div class="form-group">
+              <label>Expected IP</label>
+              <input
+                type="text"
+                [(ngModel)]="expectedIp"
+                placeholder="192.168.1.1"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Portrait Image</label>
+            <input
+              type="file"
+              accept="image/*"
+              (change)="handlePortraitUpload($event)"
+            />
+          </div>
+        </div>
+
+        <!-- Custom Metadata -->
+        <div class="advanced-section">
+          <div class="section-header">
+            <span>Custom Metadata</span><span class="section-badge">JSON</span>
+          </div>
+          <div class="form-group">
+            <label>Metadata (JSON)</label>
+            <textarea
+              [(ngModel)]="sessionMetadata"
+              placeholder='{"orderId": "12345"}'
+            ></textarea>
+          </div>
+        </div>
+      </div>
+      }
+
+      <button
+        class="btn"
+        (click)="startWorkflow()"
+        [disabled]="unilinkBtnDisabled || workflowBtnDisabled"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        {{ workflowLoading ? 'Creating Session...' : 'Start with API' }}
+      </button>
+      <div class="toggle-switch-container">
+        <span class="toggle-switch-label">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          Embedded mode
+        </span>
+        <div
+          class="toggle-switch"
+          [class.active]="embeddedModeWorkflow"
+          (click)="embeddedModeWorkflow = !embeddedModeWorkflow"
+        ></div>
+      </div>
+      <div class="status-container">
+        <div class="status-row">
+          <span class="status-label">SDK State</span>
+          <span class="status-value">
+            <span class="status-dot" [class]="status"></span>
+            {{ status }}
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Embedded Preview -->
+  <div
+    class="embedded-preview"
+    [class.visible]="embeddedModeUnilink || embeddedModeWorkflow"
+  >
+    <div class="embedded-preview-header">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+        <line x1="8" y1="21" x2="16" y2="21" />
+        <line x1="12" y1="17" x2="12" y2="21" />
+      </svg>
+      <h3>Embedded Preview</h3>
+    </div>
+    <div class="embedded-frame">
+      <div
+        class="embedded-frame-content"
+        id="embedded-container"
+        #embeddedContainer
+      >
+        <div class="embedded-placeholder">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          <span>Start verification to see embedded mode</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Granular Events Card -->
+  <section class="card" style="margin-bottom: 1.5rem">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+          />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <line x1="10" y1="9" x2="8" y2="9" />
+        </svg>
+      </div>
+      <h2>Granular Events</h2>
+    </div>
+    <p>
+      Track real-time progress with 16 different event types. These events let
+      you monitor every step of the verification flow.
+    </p>
+
+    <div class="event-counters">
+      <div class="counter-item">
+        <span class="counter-dot flow"></span>Flow:
+        <span class="event-counter">{{ counters.flow }}</span>
+      </div>
+      <div class="counter-item">
+        <span class="counter-dot media"></span>Media:
+        <span class="event-counter">{{ counters.media }}</span>
+      </div>
+      <div class="counter-item">
+        <span class="counter-dot verification"></span>Verification:
+        <span class="event-counter">{{ counters.verification }}</span>
+      </div>
+      <div class="counter-item">
+        <span class="counter-dot status"></span>Status:
+        <span class="event-counter">{{ counters.status }}</span>
+      </div>
+    </div>
+
+    <!-- Event Reference -->
+    <div class="event-reference">
+      <div class="event-category flow">
+        <div class="event-category-header">
+          <span class="event-category-dot"></span>Flow Events
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:ready</span
+          ><span class="event-item-desc">Iframe loaded and ready</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:started</span
+          ><span class="event-item-desc">User clicked start</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:step_started</span
+          ><span class="event-item-desc">A verification step began</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:step_completed</span
+          ><span class="event-item-desc">A step finished successfully</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:completed</span
+          ><span class="event-item-desc">Verification flow done</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:cancelled</span
+          ><span class="event-item-desc">User cancelled flow</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:close_request</span
+          ><span class="event-item-desc">Close requested</span>
+        </div>
+      </div>
+      <div class="event-category media">
+        <div class="event-category-header">
+          <span class="event-category-dot"></span>Media Events
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:media_started</span
+          ><span class="event-item-desc">Camera/mic access started</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:media_captured</span
+          ><span class="event-item-desc">Photo/video captured</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:document_selected</span
+          ><span class="event-item-desc">Document type & country chosen</span>
+        </div>
+      </div>
+      <div class="event-category verification">
+        <div class="event-category-header">
+          <span class="event-category-dot"></span>Verification Events
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:verification_submitted</span
+          ><span class="event-item-desc">Data sent to backend</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:code_sent</span
+          ><span class="event-item-desc">OTP code sent (SMS/Email)</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:code_verified</span
+          ><span class="event-item-desc">OTP code verified</span>
+        </div>
+      </div>
+      <div class="event-category status">
+        <div class="event-category-header">
+          <span class="event-category-dot"></span>Status Events
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:status_updated</span
+          ><span class="event-item-desc">Session status changed</span>
+        </div>
+        <div class="event-item">
+          <span class="event-item-name">didit:error</span
+          ><span class="event-item-desc">An error occurred</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="event-log-section">
+      <div class="event-log-header">
+        <span class="event-log-title">Live Event Stream</span>
+        <button class="event-log-clear" (click)="clearEvents()">Clear</button>
+      </div>
+      <div class="event-log">
+        @if (events.length === 0) {
+        <p class="event-log-empty">
+          No events yet. Start a verification to see events in real-time.
+        </p>
+        } @else { @for (event of events; track event.id) {
+        <div class="event-entry">
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 0.5rem;
+              flex-wrap: wrap;
+            "
+          >
+            <span class="event-type" [class]="event.category"
+              >{{ event.type }}</span
+            >
+            <span class="event-badge" [class]="event.category"
+              >{{ event.category }}</span
+            >
+            <span class="event-time">{{ event.timestamp }}</span>
+          </div>
+          @if (formatEventData(event.data)) {
+          <div class="event-data">{{ formatEventData(event.data) }}</div>
+          }
+        </div>
+        } }
+      </div>
+    </div>
+  </section>
+
+  @if (result) {
+  <section class="card" style="margin-bottom: 1.5rem">
+    <div class="card-header">
+      <div
+        class="card-icon"
+        [style.background]="result.type === 'completed' ? 'rgba(16, 185, 129, 0.2)' : result.type === 'cancelled' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(239, 68, 68, 0.2)'"
+      >
+        @if (result.type === 'completed') {
+        <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        } @else if (result.type === 'cancelled') {
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="15" y1="9" x2="9" y2="15" />
+          <line x1="9" y1="9" x2="15" y2="15" />
+        </svg>
+        } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        }
+      </div>
+      <h2>
+        Verification {{ result.type.charAt(0).toUpperCase() +
+        result.type.slice(1) }}
+      </h2>
+    </div>
+    <pre
+      style="
+        background: var(--bg-secondary);
+        border-radius: var(--radius);
+        padding: 1rem;
+        font-size: 0.8rem;
+        color: #a5f3fc;
+        overflow: auto;
+      "
+    >
+{{ result | json }}</pre
+    >
+  </section>
+  }
+</main>
+
+<footer>Didit SDK Demo · Built with Angular 21 + &#64;didit/sdk-web</footer>
+
+@if (!floatingVisible) {
+<button class="floating-toggle-btn" (click)="toggleFloating()">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+  >
+    <path
+      d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+    />
+    <polyline points="14 2 14 8 20 8" />
+  </svg>
+  @if (floatingBadge > 0) {
+  <span class="floating-badge">{{ floatingBadge }}</span>
+  }
+</button>
+}
+
+<div class="floating-event-panel" [class.visible]="floatingVisible">
+  <div class="floating-panel-header">
+    <div class="floating-panel-title">
+      <span class="live-dot"></span>Live Events
+    </div>
+    <div class="floating-panel-controls">
+      <button class="floating-panel-btn" (click)="clearEvents()">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-2 14H7L5 6" />
+        </svg>
+      </button>
+      <button class="floating-panel-btn" (click)="toggleFloating()">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="floating-panel-counters">
+    <div class="floating-counter">
+      <span class="dot flow"></span>{{ counters.flow }}
+    </div>
+    <div class="floating-counter">
+      <span class="dot media"></span>{{ counters.media }}
+    </div>
+    <div class="floating-counter">
+      <span class="dot verification"></span>{{ counters.verification }}
+    </div>
+    <div class="floating-counter">
+      <span class="dot status"></span>{{ counters.status }}
+    </div>
+  </div>
+  <div class="floating-event-log">
+    @if (events.length === 0) {
+    <div class="event-log-empty">Events will appear here</div>
+    } @else { @for (event of events.slice(0, 30); track event.id) {
+    <div class="floating-event-entry">
+      <span class="event-type" [class]="event.category">{{ event.type }}</span>
+      <span class="event-badge" [class]="event.category"
+        >{{ event.category }}</span
+      >
+      @if (formatEventData(event.data)) {
+      <div class="event-data">{{ formatEventData(event.data) }}</div>
+      }
+    </div>
+    } }
+  </div>
+</div>
