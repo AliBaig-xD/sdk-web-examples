@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Didit SDK Demo - Identity Verification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-primary: #0f1120;
+        --bg-secondary: #1a1d2e;
+        --bg-card: #242838;
+        --accent: #2667ff;
+        --accent-hover: #4080ff;
+        --accent-glow: rgba(38, 103, 255, 0.4);
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --text-primary: #fefefe;
+        --text-secondary: #9da1a1;
+        --text-muted: #6b7280;
+        --border: #363a4d;
+        --radius: 12px;
+        --radius-lg: 20px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      /* Gradient background */
+      .bg-gradient {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(38, 103, 255, 0.15), transparent),
+          radial-gradient(ellipse 60% 40% at 100% 100%, rgba(73, 61, 209, 0.1), transparent);
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      /* Header */
+      header {
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        background: rgba(15, 17, 32, 0.9);
+        backdrop-filter: blur(12px);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        text-decoration: none;
+      }
+
+      .logo-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-icon svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .badge {
+        padding: 0.25rem 0.75rem;
+        background: rgba(38, 103, 255, 0.15);
+        border: 1px solid rgba(38, 103, 255, 0.3);
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--accent-hover);
+      }
+
+      /* Main */
+      main {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+      }
+
+      /* Hero */
+      .hero {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* Cards Grid */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card-bottom {
+        margin-top: auto;
+      }
+
+      .card:hover {
+        border-color: var(--accent);
+        box-shadow: 0 0 40px var(--accent-glow);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .card-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(38, 103, 255, 0.1);
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card-icon svg {
+        width: 24px;
+        height: 24px;
+        color: var(--accent);
+      }
+
+      .card h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      .card p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group {
+        margin-bottom: 1rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(38, 103, 255, 0.2);
+      }
+
+      input::placeholder {
+        color: var(--text-muted);
+      }
+
+      select option {
+        background: var(--bg-secondary);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        background: linear-gradient(135deg, #493dd1, #2667ff);
+        border: none;
+        border-radius: var(--radius);
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px var(--accent-glow);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      /* Status Badge */
+      .status-container {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+      }
+
+      .status-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .status-value {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--text-muted);
+      }
+
+      .status-dot.idle {
+        background: var(--text-muted);
+      }
+
+      .status-dot.loading {
+        background: var(--warning);
+        animation: pulse 1s infinite;
+      }
+
+      .status-dot.ready {
+        background: var(--success);
+      }
+
+      .status-dot.error {
+        background: var(--error);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      /* Event Log */
+      .event-log-section {
+        margin-top: 1.5rem;
+      }
+
+      .event-log-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+      }
+
+      .event-log-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .event-log-clear {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+      }
+
+      .event-log-clear:hover {
+        color: var(--text-secondary);
+      }
+
+      .event-log {
+        max-height: 300px;
+        overflow-y: auto;
+        background: var(--bg-secondary);
+        border-radius: var(--radius);
+        padding: 0.75rem;
+      }
+
+      .event-entry {
+        padding: 0.5rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8rem;
+      }
+
+      .event-entry:last-child {
+        border-bottom: none;
+      }
+
+      .event-type {
+        font-family: "Fira Code", monospace;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .event-time {
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        margin-left: 0.5rem;
+      }
+
+      .event-data {
+        margin: 0.25rem 0 0 0;
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        background: var(--bg-primary);
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+
+      .event-log-empty {
+        color: var(--text-muted);
+        text-align: center;
+        padding: 1rem;
+        font-size: 0.8rem;
+      }
+
+      /* Event Categories Colors */
+      .event-flow {
+        color: #60a5fa;
+      }
+
+      .event-media {
+        color: #34d399;
+      }
+
+      .event-verification {
+        color: #fbbf24;
+      }
+
+      .event-status {
+        color: #f472b6;
+      }
+
+      .event-entry .event-badge {
+        display: inline-block;
+        padding: 0.125rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-left: 0.5rem;
+      }
+
+      .event-badge.flow {
+        background: rgba(96, 165, 250, 0.15);
+        color: #60a5fa;
+      }
+
+      .event-badge.media {
+        background: rgba(52, 211, 153, 0.15);
+        color: #34d399;
+      }
+
+      .event-badge.verification {
+        background: rgba(251, 191, 36, 0.15);
+        color: #fbbf24;
+      }
+
+      .event-badge.status {
+        background: rgba(244, 114, 182, 0.15);
+        color: #f472b6;
+      }
+
+      /* Event Reference Panel */
+      .event-reference {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .event-category {
+        background: var(--bg-secondary);
+        border-radius: var(--radius);
+        padding: 1rem;
+      }
+
+      .event-category-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .event-category-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      .event-category.flow .event-category-dot {
+        background: #60a5fa;
+      }
+
+      .event-category.flow .event-category-header {
+        color: #60a5fa;
+      }
+
+      .event-category.media .event-category-dot {
+        background: #34d399;
+      }
+
+      .event-category.media .event-category-header {
+        color: #34d399;
+      }
+
+      .event-category.verification .event-category-dot {
+        background: #fbbf24;
+      }
+
+      .event-category.verification .event-category-header {
+        color: #fbbf24;
+      }
+
+      .event-category.status .event-category-dot {
+        background: #f472b6;
+      }
+
+      .event-category.status .event-category-header {
+        color: #f472b6;
+      }
+
+      .event-item {
+        font-size: 0.75rem;
+        padding: 0.375rem 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+      }
+
+      .event-item:last-child {
+        border-bottom: none;
+      }
+
+      .event-item-name {
+        font-family: "SF Mono", Monaco, monospace;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .event-item-desc {
+        color: var(--text-muted);
+        font-size: 0.7rem;
+      }
+
+      /* Event counter badges */
+      .event-counter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        background: var(--accent);
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: white;
+      }
+
+      .event-counters {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+
+      .counter-item {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .counter-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      .counter-dot.flow {
+        background: #60a5fa;
+      }
+
+      .counter-dot.media {
+        background: #34d399;
+      }
+
+      .counter-dot.verification {
+        background: #fbbf24;
+      }
+
+      .counter-dot.status {
+        background: #f472b6;
+      }
+
+      /* Floating Event Panel - visible even when modal is open */
+      .floating-event-panel {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 380px;
+        max-height: 400px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        z-index: 99999;
+        /* Higher than modal! */
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .floating-event-panel.visible {
+        display: flex;
+      }
+
+      .floating-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .floating-panel-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .floating-panel-title .live-dot {
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+      }
+
+      .floating-panel-controls {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .floating-panel-btn {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 4px;
+        transition: all 0.2s;
+      }
+
+      .floating-panel-btn:hover {
+        background: var(--bg-primary);
+        color: var(--text-primary);
+      }
+
+      .floating-panel-counters {
+        display: flex;
+        gap: 0.75rem;
+        padding: 0.5rem 1rem;
+        background: var(--bg-primary);
+        font-size: 0.7rem;
+      }
+
+      .floating-counter {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .floating-counter .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      .floating-counter .dot.flow {
+        background: #60a5fa;
+      }
+
+      .floating-counter .dot.media {
+        background: #34d399;
+      }
+
+      .floating-counter .dot.verification {
+        background: #fbbf24;
+      }
+
+      .floating-counter .dot.status {
+        background: #f472b6;
+      }
+
+      .floating-event-log {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.5rem;
+        max-height: 280px;
+      }
+
+      .floating-event-entry {
+        padding: 0.5rem;
+        margin-bottom: 0.25rem;
+        background: var(--bg-secondary);
+        border-radius: 6px;
+        font-size: 0.75rem;
+      }
+
+      .floating-event-entry .event-type {
+        font-size: 0.7rem;
+      }
+
+      .floating-event-entry .event-badge {
+        font-size: 0.6rem;
+        padding: 0.1rem 0.4rem;
+      }
+
+      .floating-event-entry .event-data {
+        font-size: 0.65rem;
+        margin-top: 0.25rem;
+        padding: 0.25rem 0.5rem;
+      }
+
+      /* Toggle button to show floating panel */
+      .floating-toggle-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #493dd1, #2667ff);
+        border: none;
+        border-radius: 50%;
+        color: white;
+        cursor: pointer;
+        z-index: 99998;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 20px var(--accent-glow);
+        transition: all 0.3s;
+      }
+
+      .floating-toggle-btn:hover {
+        transform: scale(1.1);
+      }
+
+      .floating-toggle-btn.has-events {
+        animation: bounce 0.5s ease;
+      }
+
+      .floating-toggle-btn .badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 20px;
+        height: 20px;
+        background: var(--error);
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 4px;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+
+        50% {
+          transform: scale(1.2);
+        }
+      }
+
+      /* Result Panel */
+      .result-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        display: none;
+      }
+
+      .result-panel.visible {
+        display: block;
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .result-header.completed {
+        background: rgba(16, 185, 129, 0.1);
+      }
+
+      .result-header.cancelled {
+        background: rgba(245, 158, 11, 0.1);
+      }
+
+      .result-header.failed {
+        background: rgba(239, 68, 68, 0.1);
+      }
+
+      .result-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .result-header.completed .result-icon {
+        background: var(--success);
+      }
+
+      .result-header.cancelled .result-icon {
+        background: var(--warning);
+      }
+
+      .result-header.failed .result-icon {
+        background: var(--error);
+      }
+
+      .result-icon svg {
+        width: 18px;
+        height: 18px;
+        color: white;
+      }
+
+      .result-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .result-body {
+        padding: 1.5rem;
+      }
+
+      .result-body pre {
+        background: var(--bg-secondary);
+        border-radius: var(--radius);
+        padding: 1rem;
+        overflow-x: auto;
+        font-family: "SF Mono", Monaco, monospace;
+        font-size: 0.8rem;
+        color: #a5f3fc;
+        line-height: 1.6;
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      footer a {
+        color: var(--accent-hover);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+
+      .info-box {
+        background: rgba(38, 103, 255, 0.1);
+        border: 1px solid rgba(38, 103, 255, 0.2);
+        border-radius: var(--radius);
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .info-box code {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 0.125rem 0.375rem;
+        border-radius: 4px;
+        font-family: "SF Mono", Monaco, monospace;
+        font-size: 0.8rem;
+        color: #a5f3fc;
+      }
+
+      .advanced-toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .advanced-toggle:hover {
+        border-color: var(--accent);
+        color: var(--text-primary);
+      }
+
+      .advanced-toggle.active {
+        border-color: var(--accent);
+        background: rgba(38, 103, 255, 0.1);
+        color: var(--text-primary);
+      }
+
+      .toggle-icon {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.3s ease;
+      }
+
+      .advanced-toggle.active .toggle-icon {
+        transform: rotate(180deg);
+      }
+
+      .toggle-badge {
+        margin-left: auto;
+        padding: 0.125rem 0.5rem;
+        background: rgba(38, 103, 255, 0.15);
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .advanced-panel {
+        display: none;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        animation: slideDown 0.3s ease;
+      }
+
+      .advanced-panel.visible {
+        display: block;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Advanced Section */
+      .advanced-section {
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: var(--bg-primary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .advanced-section:last-child {
+        margin-bottom: 0;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .section-header svg {
+        width: 18px;
+        height: 18px;
+        color: var(--accent);
+      }
+
+      .section-badge {
+        margin-left: auto;
+        padding: 0.125rem 0.375rem;
+        background: rgba(38, 103, 255, 0.15);
+        border-radius: 4px;
+        font-size: 0.6rem;
+        font-weight: 600;
+        color: var(--accent-hover);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .section-desc {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        line-height: 1.5;
+      }
+
+      /* Form Row */
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .form-row .form-group {
+        margin-bottom: 0.5rem;
+      }
+
+      /* Checkbox Group */
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .checkbox-group input[type="checkbox"] {
+        width: auto;
+        accent-color: var(--accent);
+      }
+
+      .checkbox-group label {
+        margin-bottom: 0;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 60px;
+        padding: 0.75rem 1rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        font-family: "SF Mono", Monaco, monospace;
+        resize: vertical;
+        transition: all 0.2s;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(38, 103, 255, 0.2);
+      }
+
+      textarea::placeholder {
+        color: var(--text-muted);
+      }
+
+      /* Smaller inputs in advanced panel */
+      .advanced-panel input,
+      .advanced-panel select {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+      }
+
+      .advanced-panel label {
+        font-size: 0.75rem;
+        margin-bottom: 0.25rem;
+      }
+
+      /* File input styling */
+      .advanced-panel input[type="file"] {
+        padding: 0.5rem;
+        background: var(--bg-primary);
+        border: 1px dashed var(--border);
+        cursor: pointer;
+      }
+
+      .advanced-panel input[type="file"]:hover {
+        border-color: var(--accent);
+      }
+
+      .toggle-switch-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+        margin-top: 1rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .toggle-switch-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .toggle-switch-label svg {
+        width: 18px;
+        height: 18px;
+        color: var(--accent);
+      }
+
+      .toggle-switch {
+        position: relative;
+        width: 48px;
+        height: 26px;
+        background: var(--border);
+        border-radius: 13px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .toggle-switch.active {
+        background: var(--accent);
+      }
+
+      .toggle-switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        transition: transform 0.2s;
+      }
+
+      .toggle-switch.active::after {
+        transform: translateX(22px);
+      }
+
+      .embedded-preview {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        display: none;
+      }
+
+      .embedded-preview.visible {
+        display: block;
+      }
+
+      .embedded-preview-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .embedded-preview-header svg {
+        width: 24px;
+        height: 24px;
+        color: var(--accent);
+      }
+
+      .embedded-preview-header h3 {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .embedded-frame {
+        width: 500px;
+        height: 700px;
+        margin: 0 auto;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+
+      .embedded-frame-content {
+        width: 100%;
+        height: 100%;
+      }
+
+      .embedded-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: var(--text-muted);
+        text-align: center;
+        padding: 2rem;
+      }
+
+      .embedded-placeholder svg {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="bg-gradient"></div>
+
+    <header>
+      <a href="#" class="logo">
+        <span class="logo-icon">
+          <svg viewBox="0 0 32 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M27.3867 24.2521V14.7479C27.3867 8.59387 22.1096 3.60504 15.6 3.60504C9.09039 3.60504 3.81332 8.59387 3.81332 14.7479V24.2521C3.81332 30.4061 9.09039 35.395 15.6 35.395C22.1096 35.395 27.3867 30.4061 27.3867 24.2521ZM15.6 0C6.98435 0 0 6.60286 0 14.7479V24.2521C0 32.3971 6.98435 39 15.6 39C24.2156 39 31.2 32.3971 31.2 24.2521V14.7479C31.2 6.60286 24.2156 0 15.6 0Z"
+              fill="url(#didit_gradient)"
+            />
+            <defs>
+              <linearGradient id="didit_gradient" x1="15.6" y1="0" x2="1.43" y2="35.64" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#493dd1" />
+                <stop offset="0.5" stop-color="#2667ff" />
+                <stop offset="1" stop-color="#9ecffb" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        Didit SDK Demo
+      </a>
+      <span class="badge">v0.1.4</span>
+    </header>
+
+    <main>
+      <div class="hero">
+        <h1>Identity Verification Demo</h1>
+        <p>Test the Didit Web SDK with different integration methods.</p>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </div>
+            <h2>UniLink URL</h2>
+          </div>
+          <p>Start verification using a UniLink URL. No backend required - the simplest integration method.</p>
+
+          <div class="info-box">Using test UniLink: <code>didit.me</code></div>
+
+          <div class="card-bottom">
+            <button class="btn" id="btn-unilink" onclick="startUnilink()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                <polyline points="10 17 15 12 10 7" />
+                <line x1="15" y1="12" x2="3" y2="12" />
+              </svg>
+              Start with UniLink
+            </button>
+
+            <div class="toggle-switch-container">
+              <span class="toggle-switch-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+                Embedded mode
+              </span>
+              <div class="toggle-switch" id="toggle-embedded-unilink" onclick="toggleEmbeddedMode('unilink')"></div>
+            </div>
+
+            <div class="status-container">
+              <div class="status-row">
+                <span class="status-label">SDK State</span>
+                <span class="status-value">
+                  <span class="status-dot" id="unilink-dot"></span>
+                  <span id="unilink-state">idle</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <line x1="9" y1="9" x2="15" y2="9" />
+                <line x1="9" y1="15" x2="15" y2="15" />
+              </svg>
+            </div>
+            <h2>API Integration</h2>
+          </div>
+          <p>Create a verification session using the Didit API. Configure your workflow and session parameters below.</p>
+
+          <div class="form-group">
+            <label for="workflow-id">Workflow ID</label>
+            <input
+              type="text"
+              id="workflow-id"
+              placeholder="e.g., d71d0b41-5da4-4ea8-9e84-0455ea477719"
+              value="7d260a07-58f7-4e10-a24c-580ec401e0cb"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="api-key"
+              >API Key (from <a href="https://business.didit.me" target="_blank" style="color: var(--accent-hover)">Didit Console</a>)</label
+            >
+            <input type="text" id="api-key" placeholder="Your API key" autocomplete="off" value="W_gHSbmpd_A6T_XFN4BT8p4jHEsIJ7dL82PXYKBGupA" />
+          </div>
+
+          <button type="button" class="advanced-toggle" onclick="toggleAdvancedOptions()">
+            <svg class="toggle-icon" id="advanced-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+            <span>Advanced Options</span>
+            <span class="toggle-badge">Session Creation API</span>
+          </button>
+
+          <div class="advanced-panel" id="advanced-panel">
+            <div class="advanced-section">
+              <div class="section-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                  />
+                </svg>
+                <span>Session Options</span>
+                <span class="section-badge">Tracking</span>
+              </div>
+              <p class="section-desc">Configure session tracking and callback options for webhooks and redirects.</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="vendor-data">Vendor Data</label>
+                  <input type="text" id="vendor-data" placeholder="e.g., user-123, order-456" />
+                </div>
+                <div class="form-group">
+                  <label for="callback-url">Callback URL</label>
+                  <input type="url" id="callback-url" placeholder="https://your-site.com/callback" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="callback-method">Callback Method</label>
+                <select id="callback-method">
+                  <option value="">Default (initiator)</option>
+                  <option value="initiator">Initiator - Device that started the flow</option>
+                  <option value="completer">Completer - Device that finishes the flow</option>
+                  <option value="both">Both - Either device can trigger callback</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="advanced-section">
+              <div class="section-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"
+                  />
+                </svg>
+                <span>Contact Details</span>
+                <span class="section-badge">Pre-fill verification</span>
+              </div>
+              <p class="section-desc">Pre-fill email and phone for Email/Phone verification steps. These values will be used during verification.</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="contact-email">Email</label>
+                  <input type="email" id="contact-email" placeholder="user@example.com" />
+                </div>
+                <div class="form-group">
+                  <label for="contact-phone">Phone (E.164)</label>
+                  <input type="tel" id="contact-phone" placeholder="+14155552671" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group checkbox-group">
+                  <input type="checkbox" id="send-notifications" />
+                  <label for="send-notifications">Send email notifications</label>
+                </div>
+                <div class="form-group">
+                  <label for="email-lang">Email Language</label>
+                  <select id="email-lang">
+                    <option value="">Auto-detect</option>
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="advanced-section">
+              <div class="section-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <polyline points="17 11 19 13 23 9" />
+                </svg>
+                <span>Expected Details</span>
+                <span class="section-badge">Cross-validation</span>
+              </div>
+              <p class="section-desc">Provide expected user details for automatic cross-validation against document data.</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expected-firstname">First Name</label>
+                  <input type="text" id="expected-firstname" placeholder="John" />
+                </div>
+                <div class="form-group">
+                  <label for="expected-lastname">Last Name</label>
+                  <input type="text" id="expected-lastname" placeholder="Doe" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expected-dob">Date of Birth</label>
+                  <input type="date" id="expected-dob" />
+                </div>
+                <div class="form-group">
+                  <label for="expected-gender">Gender</label>
+                  <select id="expected-gender">
+                    <option value="">Not specified</option>
+                    <option value="M">Male</option>
+                    <option value="F">Female</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expected-nationality">Nationality (ISO 3166-1 alpha-3)</label>
+                  <input type="text" id="expected-nationality" placeholder="USA" maxlength="3" />
+                </div>
+                <div class="form-group">
+                  <label for="expected-country">Country (ISO 3166-1 alpha-3)</label>
+                  <input type="text" id="expected-country" placeholder="USA" maxlength="3" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="expected-address">Address</label>
+                <input type="text" id="expected-address" placeholder="123 Main St, City, State" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="expected-id-number">ID / Tax Number</label>
+                  <input type="text" id="expected-id-number" placeholder="Document or tax ID" />
+                </div>
+                <div class="form-group">
+                  <label for="expected-ip">Expected IP Address</label>
+                  <input type="text" id="expected-ip" placeholder="e.g., 192.168.1.1" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="portrait-image">Portrait Image (for Biometric Authentication)</label>
+                <input type="file" id="portrait-image" accept="image/*" onchange="handlePortraitUpload(this)" />
+                <p class="section-desc" style="margin-top: 0.25rem; margin-bottom: 0">Base64 encoded face image for facial matching. Max 1MB.</p>
+                <input type="hidden" id="portrait-image-base64" />
+              </div>
+            </div>
+
+            <div class="advanced-section">
+              <div class="section-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                <span>Custom Metadata</span>
+                <span class="section-badge">JSON</span>
+              </div>
+              <p class="section-desc">Store custom JSON metadata with the session. This data is returned in webhooks and API responses.</p>
+
+              <div class="form-group">
+                <label for="session-metadata">Metadata (JSON)</label>
+                <textarea id="session-metadata" placeholder='{"orderId": "12345", "plan": "premium"}'></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-bottom">
+            <button class="btn" id="btn-workflow" onclick="startWorkflow()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              Start with API
+            </button>
+
+            <div class="toggle-switch-container">
+              <span class="toggle-switch-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+                Embedded mode
+              </span>
+              <div class="toggle-switch" id="toggle-embedded-workflow" onclick="toggleEmbeddedMode('workflow')"></div>
+            </div>
+
+            <div class="status-container">
+              <div class="status-row">
+                <span class="status-label">SDK State</span>
+                <span class="status-value">
+                  <span class="status-dot" id="workflow-dot"></span>
+                  <span id="workflow-state">idle</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="embedded-preview" id="embedded-preview">
+        <div class="embedded-preview-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          <h3>Embedded Preview</h3>
+        </div>
+        <div class="embedded-frame">
+          <div class="embedded-frame-content" id="embedded-container">
+            <div class="embedded-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              <p>Enable embedded mode and start verification to see the iframe here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+          </div>
+          <h2>Granular Events</h2>
+        </div>
+        <p>Track real-time progress with 16 different event types. These events let you monitor every step of the verification flow.</p>
+
+        <div class="event-counters" style="margin-top: 1rem">
+          <div class="counter-item">
+            <span class="counter-dot flow"></span>
+            Flow: <span class="event-counter" id="counter-flow">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-dot media"></span>
+            Media: <span class="event-counter" id="counter-media">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-dot verification"></span>
+            Verification: <span class="event-counter" id="counter-verification">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-dot status"></span>
+            Status: <span class="event-counter" id="counter-status">0</span>
+          </div>
+        </div>
+
+        <!-- Event Reference -->
+        <div class="event-reference">
+          <div class="event-category flow">
+            <div class="event-category-header">
+              <span class="event-category-dot"></span>
+              Flow Events
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:ready</span>
+              <span class="event-item-desc">Iframe loaded and ready</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:started</span>
+              <span class="event-item-desc">User clicked start</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:step_started</span>
+              <span class="event-item-desc">A verification step began</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:step_completed</span>
+              <span class="event-item-desc">A step finished successfully</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:completed</span>
+              <span class="event-item-desc">Verification flow done</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:cancelled</span>
+              <span class="event-item-desc">User cancelled flow</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:close_request</span>
+              <span class="event-item-desc">Close requested</span>
+            </div>
+          </div>
+
+          <div class="event-category media">
+            <div class="event-category-header">
+              <span class="event-category-dot"></span>
+              Media Events
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:media_started</span>
+              <span class="event-item-desc">Camera/mic access started</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:media_captured</span>
+              <span class="event-item-desc">Photo/video captured</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:document_selected</span>
+              <span class="event-item-desc">Document type & country chosen</span>
+            </div>
+          </div>
+
+          <div class="event-category verification">
+            <div class="event-category-header">
+              <span class="event-category-dot"></span>
+              Verification Events
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:verification_submitted</span>
+              <span class="event-item-desc">Data sent to backend</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:code_sent</span>
+              <span class="event-item-desc">OTP code sent (SMS/Email)</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:code_verified</span>
+              <span class="event-item-desc">OTP code verified</span>
+            </div>
+          </div>
+
+          <div class="event-category status">
+            <div class="event-category-header">
+              <span class="event-category-dot"></span>
+              Status Events
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:status_updated</span>
+              <span class="event-item-desc">Session status changed</span>
+            </div>
+            <div class="event-item">
+              <span class="event-item-name">didit:error</span>
+              <span class="event-item-desc">An error occurred</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="event-log-section">
+          <div class="event-log-header">
+            <span class="event-log-title">Live Event Stream</span>
+            <button class="event-log-clear" onclick="clearEventLog()">Clear</button>
+          </div>
+          <div class="event-log" id="event-log">
+            <div class="event-log-empty">No events yet. Start a verification to see events in real-time.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Example -->
+      <div class="card" style="margin-bottom: 1.5rem">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </div>
+          <h2>Integration Example</h2>
+        </div>
+        <p style="margin-bottom: 1rem">Use the <code>onEvent</code> callback to track verification progress in your application:</p>
+        <pre
+          style="
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 1rem;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: #a5f3fc;
+          "
+        >
+<span style="color: #c084fc;">// Set up the event callback</span>
+DiditSdk.shared.onEvent = (event) => {
+  <span style="color: #c084fc;">// Event structure:</span>
+  <span style="color: #c084fc;">// { type: 'didit:step_started', data: {...}, timestamp: 1706... }</span>
+  
+  switch (event.type) {
+    <span style="color: #c084fc;">// Flow Events</span>
+    case <span style="color: #86efac;">'didit:ready'</span>:
+      console.log(<span style="color: #86efac;">'Verification ready'</span>);
+      break;
+    case <span style="color: #86efac;">'didit:started'</span>:
+      showLoadingIndicator();
+      break;
+    case <span style="color: #86efac;">'didit:step_started'</span>:
+      updateProgress(event.data.step);
+      break;
+    case <span style="color: #86efac;">'didit:step_completed'</span>:
+      logStepCompletion(event.data.step, event.data.nextStep);
+      break;
+
+    <span style="color: #c084fc;">// Media Events</span>
+    case <span style="color: #86efac;">'didit:document_selected'</span>:
+      analytics.track(<span style="color: #86efac;">'document_type'</span>, event.data.documentType);
+      break;
+    case <span style="color: #86efac;">'didit:media_captured'</span>:
+      console.log(<span style="color: #86efac;">'Captured:'</span>, event.data.step, <span style="color: #86efac;">'auto:'</span>, event.data.isAuto);
+      break;
+
+    <span style="color: #c084fc;">// Verification Events</span>
+    case <span style="color: #86efac;">'didit:verification_submitted'</span>:
+      showProcessingState();
+      break;
+    case <span style="color: #86efac;">'didit:code_sent'</span>:
+      showOtpInput(event.data.channel, event.data.codeSize);
+      break;
+
+    <span style="color: #c084fc;">// Status Events</span>
+    case <span style="color: #86efac;">'didit:error'</span>:
+      handleError(event.data.error, event.data.step);
+      break;
+    case <span style="color: #86efac;">'didit:status_updated'</span>:
+      updateSessionStatus(event.data.status);
+      break;
+  }
+};
+
+<span style="color: #c084fc;">// Start verification</span>
+DiditSdk.shared.startVerification({
+  url: <span style="color: #86efac;">'https://verify.didit.me/u/...'</span>,
+  configuration: { loggingEnabled: true }
+});</pre>
+      </div>
+
+      <div class="result-panel" id="result-panel">
+        <div class="result-header" id="result-header">
+          <div class="result-icon" id="result-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <span class="result-title" id="result-title">Verification Result</span>
+        </div>
+        <div class="result-body">
+          <pre id="result-json"></pre>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>
+        Didit SDK Web Demo &middot; <a href="https://docs.didit.me" target="_blank">Documentation</a> &middot; Using
+        <code>@didit-protocol/sdk-web@0.1.4</code>
+      </p>
+    </footer>
+
+    <button class="floating-toggle-btn" id="floating-toggle" onclick="toggleFloatingPanel()" title="Show Event Log">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>
+      <span class="badge" id="floating-badge" style="display: none">0</span>
+    </button>
+
+    <div class="floating-event-panel" id="floating-panel">
+      <div class="floating-panel-header">
+        <div class="floating-panel-title">
+          <span class="live-dot"></span>
+          Live Events
+        </div>
+        <div class="floating-panel-controls">
+          <button class="floating-panel-btn" onclick="clearFloatingLog()" title="Clear">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-2 14H7L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+          </button>
+          <button class="floating-panel-btn" onclick="toggleFloatingPanel()" title="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="floating-panel-counters">
+        <div class="floating-counter"><span class="dot flow"></span> <span id="fcounter-flow">0</span></div>
+        <div class="floating-counter"><span class="dot media"></span> <span id="fcounter-media">0</span></div>
+        <div class="floating-counter"><span class="dot verification"></span> <span id="fcounter-verification">0</span></div>
+        <div class="floating-counter"><span class="dot status"></span> <span id="fcounter-status">0</span></div>
+      </div>
+      <div class="floating-event-log" id="floating-event-log">
+        <div class="event-log-empty" style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.75rem">
+          Events will appear here during verification
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/@didit-protocol/sdk-web@0.1.4/dist/didit-sdk.umd.js"></script>
+    <script>
+      const { DiditSdk } = DiditSDK;
+
+      const UNILINK_URL = "https://verify.didit.me/session/KDOGFeDtUsjy";
+
+      function updateState(prefix, state) {
+        const dot = document.getElementById(`${prefix}-dot`);
+        const text = document.getElementById(`${prefix}-state`);
+
+        dot.className = "status-dot " + state;
+        text.textContent = state;
+      }
+
+      function showResult(result) {
+        const panel = document.getElementById("result-panel");
+        const header = document.getElementById("result-header");
+        const icon = document.getElementById("result-icon");
+        const title = document.getElementById("result-title");
+        const json = document.getElementById("result-json");
+
+        panel.classList.add("visible");
+        header.className = "result-header " + result.type;
+
+        const icons = {
+          completed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+          cancelled:
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+          failed:
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+        };
+
+        const titles = {
+          completed: "Verification Completed",
+          cancelled: "Verification Cancelled",
+          failed: "Verification Failed"
+        };
+
+        icon.innerHTML = icons[result.type];
+        title.textContent = titles[result.type];
+        json.textContent = JSON.stringify(result, null, 2);
+
+        document.getElementById("btn-unilink").disabled = false;
+        document.getElementById("btn-workflow").disabled = false;
+      }
+
+      const eventCounters = {
+        flow: 0,
+        media: 0,
+        verification: 0,
+        status: 0
+      };
+
+      let floatingPanelVisible = false;
+      let totalFloatingEvents = 0;
+
+      function toggleFloatingPanel() {
+        floatingPanelVisible = !floatingPanelVisible;
+        const panel = document.getElementById("floating-panel");
+        const toggle = document.getElementById("floating-toggle");
+        const badge = document.getElementById("floating-badge");
+
+        if (floatingPanelVisible) {
+          panel.classList.add("visible");
+          toggle.style.display = "none";
+          badge.style.display = "none";
+          totalFloatingEvents = 0;
+        } else {
+          panel.classList.remove("visible");
+          toggle.style.display = "flex";
+        }
+      }
+
+      function clearFloatingLog() {
+        document.getElementById("floating-event-log").innerHTML =
+          '<div class="event-log-empty" style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.75rem;">Events will appear here during verification</div>';
+        document.getElementById("fcounter-flow").textContent = "0";
+        document.getElementById("fcounter-media").textContent = "0";
+        document.getElementById("fcounter-verification").textContent = "0";
+        document.getElementById("fcounter-status").textContent = "0";
+      }
+
+      function addToFloatingPanel(event, category, description) {
+        const floatingLog = document.getElementById("floating-event-log");
+
+        const emptyMsg = floatingLog.querySelector(".event-log-empty");
+        if (emptyMsg) emptyMsg.remove();
+
+        const fcounter = document.getElementById("fcounter-" + category);
+        if (fcounter) {
+          fcounter.textContent = parseInt(fcounter.textContent) + 1;
+        }
+
+        let dataDisplay = "";
+        if (event.data && Object.keys(event.data).length > 0) {
+          const keyFields = [];
+          if (event.data.step) keyFields.push("step: " + event.data.step);
+          if (event.data.sessionId) keyFields.push("id: " + event.data.sessionId.substring(0, 6) + "...");
+          if (event.data.status) keyFields.push("status: " + event.data.status);
+          if (event.data.documentType) keyFields.push("doc: " + event.data.documentType);
+          if (event.data.country) keyFields.push(event.data.country);
+          if (event.data.error) keyFields.push("⚠️ " + event.data.error);
+
+          if (keyFields.length > 0) {
+            dataDisplay = '<div class="event-data">' + keyFields.join(" | ") + "</div>";
+          }
+        }
+
+        const entry = document.createElement("div");
+        entry.className = "floating-event-entry";
+        entry.innerHTML =
+          '<div style="display: flex; align-items: center; gap: 0.5rem;">' +
+          '<span class="event-type event-' +
+          category +
+          '">' +
+          event.type +
+          "</span>" +
+          '<span class="event-badge ' +
+          category +
+          '">' +
+          category +
+          "</span>" +
+          "</div>" +
+          dataDisplay;
+
+        floatingLog.insertBefore(entry, floatingLog.firstChild);
+
+        while (floatingLog.children.length > 30) {
+          floatingLog.removeChild(floatingLog.lastChild);
+        }
+
+        if (!floatingPanelVisible) {
+          totalFloatingEvents++;
+          const badge = document.getElementById("floating-badge");
+          badge.textContent = totalFloatingEvents;
+          badge.style.display = "flex";
+
+          const toggle = document.getElementById("floating-toggle");
+          toggle.classList.add("has-events");
+          setTimeout(() => toggle.classList.remove("has-events"), 500);
+        }
+      }
+
+      function getEventCategory(eventType) {
+        const flowEvents = [
+          "didit:ready",
+          "didit:started",
+          "didit:step_started",
+          "didit:step_completed",
+          "didit:completed",
+          "didit:cancelled",
+          "didit:close_request",
+          "didit:step_changed"
+        ];
+        const mediaEvents = ["didit:media_started", "didit:media_captured", "didit:document_selected"];
+        const verificationEvents = ["didit:verification_submitted", "didit:code_sent", "didit:code_verified"];
+        const statusEvents = ["didit:status_updated", "didit:error"];
+
+        if (flowEvents.includes(eventType)) return "flow";
+        if (mediaEvents.includes(eventType)) return "media";
+        if (verificationEvents.includes(eventType)) return "verification";
+        if (statusEvents.includes(eventType)) return "status";
+        return "flow"; // default
+      }
+
+      function getEventDescription(eventType) {
+        const descriptions = {
+          "didit:ready": "Verification iframe ready",
+          "didit:started": "User started verification",
+          "didit:step_started": "Step began",
+          "didit:step_completed": "Step finished",
+          "didit:completed": "Verification completed",
+          "didit:cancelled": "User cancelled",
+          "didit:close_request": "Close requested",
+          "didit:step_changed": "Step changed (legacy)",
+          "didit:media_started": "Camera access started",
+          "didit:media_captured": "Media captured",
+          "didit:document_selected": "Document selected",
+          "didit:verification_submitted": "Data submitted",
+          "didit:code_sent": "OTP code sent",
+          "didit:code_verified": "OTP code verified",
+          "didit:status_updated": "Session status updated",
+          "didit:error": "Error occurred"
+        };
+        return descriptions[eventType] || "Unknown event";
+      }
+
+      function updateCounters() {
+        document.getElementById("counter-flow").textContent = eventCounters.flow;
+        document.getElementById("counter-media").textContent = eventCounters.media;
+        document.getElementById("counter-verification").textContent = eventCounters.verification;
+        document.getElementById("counter-status").textContent = eventCounters.status;
+      }
+
+      function clearEventLog() {
+        document.getElementById("event-log").innerHTML =
+          '<div class="event-log-empty">No events yet. Start a verification to see events in real-time.</div>';
+        eventCounters.flow = 0;
+        eventCounters.media = 0;
+        eventCounters.verification = 0;
+        eventCounters.status = 0;
+        updateCounters();
+      }
+
+      DiditSdk.shared.onStateChange = (state, error) => {
+        console.log("[Demo] State changed:", state, error);
+        updateState("unilink", state);
+        updateState("workflow", state);
+      };
+
+      DiditSdk.shared.onEvent = (event) => {
+        console.log("[Demo] Event received:", event.type, event.data);
+
+        const category = getEventCategory(event.type);
+        const description = getEventDescription(event.type);
+
+        eventCounters[category]++;
+        updateCounters();
+
+        addToFloatingPanel(event, category, description);
+
+        const eventLog = document.getElementById("event-log");
+        if (eventLog) {
+          const emptyMsg = eventLog.querySelector(".event-log-empty");
+          if (emptyMsg) {
+            emptyMsg.remove();
+          }
+
+          let dataDisplay = "";
+
+          if (event.data && Object.keys(event.data).length > 0) {
+            const keyFields = [];
+            if (event.data.step) keyFields.push(`step: ${event.data.step}`);
+            if (event.data.sessionId) keyFields.push(`sessionId: ${event.data.sessionId.substring(0, 8)}...`);
+            if (event.data.status) keyFields.push(`status: ${event.data.status}`);
+            if (event.data.documentType) keyFields.push(`doc: ${event.data.documentType}`);
+            if (event.data.country) keyFields.push(`country: ${event.data.country}`);
+            if (event.data.channel) keyFields.push(`channel: ${event.data.channel}`);
+            if (event.data.mediaType) keyFields.push(`media: ${event.data.mediaType}`);
+            if (event.data.isAuto !== undefined) keyFields.push(`auto: ${event.data.isAuto}`);
+            if (event.data.error) keyFields.push(`error: ${event.data.error}`);
+            if (event.data.nextStep) keyFields.push(`next: ${event.data.nextStep}`);
+            if (event.data.codeSize) keyFields.push(`codeSize: ${event.data.codeSize}`);
+            if (event.data.retriesLeft !== undefined) keyFields.push(`retries: ${event.data.retriesLeft}`);
+
+            if (keyFields.length > 0) {
+              dataDisplay = `<pre class="event-data">${keyFields.join(" | ")}</pre>`;
+            } else {
+              dataDisplay = `<pre class="event-data">${JSON.stringify(event.data, null, 2)}</pre>`;
+            }
+          }
+
+          const eventEntry = document.createElement("div");
+          eventEntry.className = "event-entry";
+          eventEntry.innerHTML = `
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="event-type event-${category}">${event.type}</span>
+            <span class="event-badge ${category}">${category}</span>
+            <span class="event-time">${new Date(event.timestamp).toLocaleTimeString()}</span>
+          </div>
+          <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">${description}</div>
+          ${dataDisplay}
+        `;
+          eventLog.insertBefore(eventEntry, eventLog.firstChild);
+        }
+      };
+
+      DiditSdk.shared.onComplete = (result) => {
+        console.log("[Demo] Verification result:", result);
+        updateState("unilink", "idle");
+        updateState("workflow", "idle");
+        showResult(result);
+      };
+
+      let embeddedModeUnilink = false;
+      let embeddedModeWorkflow = false;
+
+      function toggleEmbeddedMode(type) {
+        const toggle = document.getElementById("toggle-embedded-" + type);
+        const preview = document.getElementById("embedded-preview");
+
+        if (type === "unilink") {
+          embeddedModeUnilink = !embeddedModeUnilink;
+          toggle.classList.toggle("active", embeddedModeUnilink);
+          if (embeddedModeUnilink) {
+            embeddedModeWorkflow = false;
+            document.getElementById("toggle-embedded-workflow").classList.remove("active");
+          }
+        } else {
+          embeddedModeWorkflow = !embeddedModeWorkflow;
+          toggle.classList.toggle("active", embeddedModeWorkflow);
+          if (embeddedModeWorkflow) {
+            embeddedModeUnilink = false;
+            document.getElementById("toggle-embedded-unilink").classList.remove("active");
+          }
+        }
+
+        preview.classList.toggle("visible", embeddedModeUnilink || embeddedModeWorkflow);
+      }
+
+      function prepareEmbeddedContainer() {
+        const container = document.getElementById("embedded-container");
+        container.innerHTML = "";
+      }
+
+      function startUnilink() {
+        const btn = document.getElementById("btn-unilink");
+        btn.disabled = true;
+
+        document.getElementById("result-panel").classList.remove("visible");
+
+        const config = {
+          loggingEnabled: true,
+          showExitConfirmation: !embeddedModeUnilink
+        };
+
+        if (embeddedModeUnilink) {
+          prepareEmbeddedContainer();
+          config.embedded = true;
+          config.embeddedContainerId = "embedded-container";
+          console.log("[Demo] Starting with UniLink (embedded):", UNILINK_URL);
+        } else {
+          console.log("[Demo] Starting with UniLink (modal):", UNILINK_URL);
+        }
+
+        DiditSdk.shared.startVerification({
+          url: UNILINK_URL,
+          configuration: config
+        });
+      }
+
+      function toggleAdvancedOptions() {
+        const toggle = document.querySelector(".advanced-toggle");
+        const panel = document.getElementById("advanced-panel");
+
+        toggle.classList.toggle("active");
+        panel.classList.toggle("visible");
+      }
+
+      function handlePortraitUpload(input) {
+        const file = input.files[0];
+        if (!file) {
+          document.getElementById("portrait-image-base64").value = "";
+          return;
+        }
+
+        // Check file size (max 1MB)
+        if (file.size > 1024 * 1024) {
+          alert("Portrait image must be less than 1MB");
+          input.value = "";
+          document.getElementById("portrait-image-base64").value = "";
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          // Store Base64 string (remove data:image/...;base64, prefix)
+          const base64 = e.target.result.split(",")[1];
+          document.getElementById("portrait-image-base64").value = base64;
+          console.log("[Demo] Portrait image loaded, size:", Math.round(base64.length / 1024), "KB");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function getContactDetails() {
+        const email = document.getElementById("contact-email").value.trim();
+        const phone = document.getElementById("contact-phone").value.trim();
+        const sendNotifications = document.getElementById("send-notifications").checked;
+        const emailLang = document.getElementById("email-lang").value;
+
+        // Only return if at least one field is filled
+        if (!email && !phone && !sendNotifications) return undefined;
+
+        return {
+          email: email || undefined,
+          phone: phone || undefined,
+          sendNotificationEmails: sendNotifications || undefined,
+          emailLang: emailLang || undefined
+        };
+      }
+
+      function getExpectedDetails() {
+        const firstName = document.getElementById("expected-firstname").value.trim();
+        const lastName = document.getElementById("expected-lastname").value.trim();
+        const dateOfBirth = document.getElementById("expected-dob").value;
+        const gender = document.getElementById("expected-gender").value;
+        const nationality = document.getElementById("expected-nationality").value.trim().toUpperCase();
+        const country = document.getElementById("expected-country").value.trim().toUpperCase();
+        const address = document.getElementById("expected-address").value.trim();
+        const identificationNumber = document.getElementById("expected-id-number").value.trim();
+        const ipAddress = document.getElementById("expected-ip").value.trim();
+        const portraitImage = document.getElementById("portrait-image-base64").value.trim();
+
+        // Only return if at least one field is filled
+        if (
+          !firstName &&
+          !lastName &&
+          !dateOfBirth &&
+          !gender &&
+          !nationality &&
+          !country &&
+          !address &&
+          !identificationNumber &&
+          !ipAddress &&
+          !portraitImage
+        ) {
+          return undefined;
+        }
+
+        return {
+          firstName: firstName || undefined,
+          lastName: lastName || undefined,
+          dateOfBirth: dateOfBirth || undefined,
+          gender: gender || undefined,
+          nationality: nationality || undefined,
+          country: country || undefined,
+          address: address || undefined,
+          identificationNumber: identificationNumber || undefined,
+          ipAddress: ipAddress || undefined,
+          portraitImage: portraitImage || undefined
+        };
+      }
+
+      function getMetadata() {
+        const metadataStr = document.getElementById("session-metadata").value.trim();
+        if (!metadataStr) return undefined;
+
+        try {
+          // Validate JSON
+          JSON.parse(metadataStr);
+          return metadataStr;
+        } catch (e) {
+          console.warn("[Demo] Invalid JSON metadata:", e.message);
+          return undefined;
+        }
+      }
+
+      async function startWorkflow() {
+        const btn = document.getElementById("btn-workflow");
+        const workflowId = document.getElementById("workflow-id").value.trim();
+
+        if (!workflowId) {
+          alert("Please enter a Workflow ID");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML =
+          '<svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="31.4 31.4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" dur="1s" from="0 12 12" to="360 12 12" repeatCount="indefinite"/></circle></svg> Creating Session...';
+
+        document.getElementById("result-panel").classList.remove("visible");
+
+        const vendorData = document.getElementById("vendor-data").value.trim() || undefined;
+
+        const apiKey = document.getElementById("api-key").value.trim() || undefined;
+        const contactDetails = getContactDetails();
+        const expectedDetails = getExpectedDetails();
+        const metadata = getMetadata();
+
+        console.log("[Demo] Starting with Workflow:", workflowId);
+        if (apiKey) console.log("[Demo] Using API Key authentication (via backend proxy)");
+        if (contactDetails) console.log("[Demo] Contact Details:", contactDetails);
+        if (expectedDetails) console.log("[Demo] Expected Details:", expectedDetails);
+        if (metadata) console.log("[Demo] Metadata:", metadata);
+
+        try {
+          if (!apiKey) {
+            throw new Error("API Key is required. Session creation must be done via backend.");
+          }
+
+          console.log("[Demo] Using backend proxy for API key authentication");
+
+          const callbackUrl = document.getElementById("callback-url").value.trim() || undefined;
+          const callbackMethod = document.getElementById("callback-method").value || undefined;
+
+          const proxyBody = {
+            workflow_id: workflowId,
+            api_key: apiKey,
+            vendor_data: vendorData,
+            metadata: metadata,
+            callback: callbackUrl,
+            callback_method: callbackMethod
+          };
+
+          if (contactDetails) {
+            proxyBody.contact_details = {
+              email: contactDetails.email,
+              phone: contactDetails.phone,
+              send_notification_emails: contactDetails.sendNotificationEmails,
+              email_lang: contactDetails.emailLang
+            };
+          }
+
+          if (expectedDetails) {
+            proxyBody.expected_details = {
+              first_name: expectedDetails.firstName,
+              last_name: expectedDetails.lastName,
+              date_of_birth: expectedDetails.dateOfBirth,
+              gender: expectedDetails.gender,
+              nationality: expectedDetails.nationality,
+              country: expectedDetails.country,
+              address: expectedDetails.address,
+              identification_number: expectedDetails.identificationNumber,
+              ip_address: expectedDetails.ipAddress
+            };
+          }
+
+          if (expectedDetails?.portraitImage) {
+            proxyBody.portrait_image = expectedDetails.portraitImage;
+          }
+
+          // for avoiding cors, also this endpoint will be in the backend of the user
+          const response = await fetch("/api/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(proxyBody)
+          });
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`API error (${response.status}): ${errorText}`);
+          }
+
+          const sessionData = await response.json();
+
+          const verificationUrl = sessionData.url.replace("verify", "lvns");
+
+          const config = {
+            loggingEnabled: true,
+            showExitConfirmation: !embeddedModeWorkflow,
+            closeModalOnComplete: false
+          };
+
+          if (embeddedModeWorkflow) {
+            prepareEmbeddedContainer();
+            config.embedded = true;
+            config.embeddedContainerId = "embedded-container";
+            console.log("[Demo] Starting with Workflow (embedded)");
+          } else {
+            console.log("[Demo] Starting with Workflow (modal)");
+          }
+
+          DiditSdk.shared.startVerification({
+            url: verificationUrl,
+            configuration: config
+          });
+        } catch (err) {
+          console.error("[Demo] Error:", err);
+          alert("Error: " + err.message);
+          btn.disabled = false;
+          btn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Start with API';
+        }
+
+        btn.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Start with API';
+      }
+
+      console.log("[Demo] Didit SDK loaded:", DiditSDK);
+      console.log("[Demo] SDK Version:", DiditSDK.SDK_VERSION);
+    </script>
+  </body>
+</html>
