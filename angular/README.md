@@ -9,7 +9,7 @@ https://github.com/didit-protocol/sdk-web
 ## Setup
 
 Get your UniLink URL from the [Didit Console](https://business.didit.me) → Your Workflow → Copy Link.
-Update UNILINK_URL in src/App.tsx
+Update UNILINK_URL in src/app/app.ts
 
 ```bash
 cd ./angular

@@ -1,0 +1,16 @@
+{
+  "name": "@didit/demo-vanilla",
+  "version": "1.0.0",
+  "description": "Vanilla HTML/JS demo for Didit Web SDK",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node browser-test.js"
+  },
+  "devDependencies": {
+    "puppeteer": "^24.36.1"
+  },
+  "author": "Didit",
+  "license": "MIT"
+}

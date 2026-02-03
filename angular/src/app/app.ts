@@ -16,7 +16,7 @@ import type {
   VerificationResult,
 } from '@didit-protocol/sdk-web';
 
-const UNILINK_URL = 'https://verify.didit.me/u/qmL8aoowSJu2HKgbmPfxOg';
+const UNILINK_URL = 'https://verify.didit.me/u/bmL8aoowSJu2HKgbmPfxOg';
 
 interface EventLog {
   id: number;
