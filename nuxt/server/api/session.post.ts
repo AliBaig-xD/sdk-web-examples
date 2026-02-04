@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://verification.staging.didit.me";
+const API_BASE_URL = "https://verification.didit.me";
 const CREATE_SESSION_URL = `${API_BASE_URL}/v3/session/`;
 
 export default defineEventHandler(async (event) => {
