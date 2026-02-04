@@ -16,7 +16,6 @@ export async function POST(request: NextRequest) {
     const url = CREATE_SESSION_URL;
 
     console.log(`[Next.js Proxy] Creating session: ${url}`);
-    console.log(`[Next.js Proxy] Using API key: ${api_key ? 'Yes' : 'No'}`);
 
     const headers: HeadersInit = {
       'Content-Type': 'application/json',

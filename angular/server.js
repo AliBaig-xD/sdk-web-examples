@@ -30,7 +30,6 @@ const server = http.createServer(async (req, res) => {
         const url = `${CREATE_SESSION_URL}`;
 
         console.log(`[Proxy] Creating session: ${url}`);
-        console.log(`[Proxy] Using API key: ${api_key ? "Yes" : "No"}`);
 
         const headers = {
           "Content-Type": "application/json"
