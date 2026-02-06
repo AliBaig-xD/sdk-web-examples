@@ -657,6 +657,55 @@ footer a:hover {
   color: var(--text-secondary);
 }
 
+.vendor-data-hint {
+  position: relative;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+.vendor-data-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: normal;
+  width: 260px;
+  line-height: 1.5;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+  pointer-events: auto;
+}
+.vendor-data-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(245, 158, 11, 0.3);
+}
+.vendor-data-tooltip a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.vendor-data-tooltip strong {
+  color: #f59e0b;
+}
+.vendor-data-hint:hover .vendor-data-tooltip,
+.vendor-data-hint:focus .vendor-data-tooltip,
+.vendor-data-hint:focus-within .vendor-data-tooltip {
+  display: block;
+}
+
 .info-box code {
   background: rgba(0, 0, 0, 0.3);
   padding: 0.125rem 0.375rem;

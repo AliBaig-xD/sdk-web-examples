@@ -96,6 +96,8 @@ function App() {
 
   const [workflowLoading, setWorkflowLoading] = useState(false);
 
+  const [unilinkVendorData, setUnilinkVendorData] = useState("");
+
   const [embeddedModeUnilink, setEmbeddedModeUnilink] = useState(false);
   const [embeddedModeWorkflow, setEmbeddedModeWorkflow] = useState(false);
   const embeddedContainerRef = useRef<HTMLDivElement>(null);
@@ -144,6 +146,8 @@ function App() {
 
   const startVerification = useCallback(() => {
     setResult(null);
+    const trimmed = unilinkVendorData.trim();
+    const url = trimmed ? `${UNILINK_URL}?vendor_data=${encodeURIComponent(trimmed)}` : UNILINK_URL;
     const config: { loggingEnabled: boolean; showExitConfirmation: boolean; embedded?: boolean; embeddedContainerId?: string } = {
       loggingEnabled: true,
       showExitConfirmation: !embeddedModeUnilink
@@ -153,8 +157,8 @@ function App() {
       config.embedded = true;
       config.embeddedContainerId = "embedded-container";
     }
-    DiditSdk.shared.startVerification({ url: UNILINK_URL, configuration: config });
-  }, [embeddedModeUnilink, prepareEmbeddedContainer]);
+    DiditSdk.shared.startVerification({ url, configuration: config });
+  }, [embeddedModeUnilink, prepareEmbeddedContainer, unilinkVendorData]);
 
   const getContactDetails = useCallback((): ContactDetails | undefined => {
     if (!contactEmail && !contactPhone && !sendNotifications) return undefined;
@@ -374,12 +378,17 @@ function App() {
         <a href="#" className="logo">
           <span className="logo-icon">
             <svg viewBox="0 0 32 39" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path fillRule="evenodd" clipRule="evenodd" d="M27.3867 24.2521V14.7479C27.3867 8.59387 22.1096 3.60504 15.6 3.60504C9.09039 3.60504 3.81332 8.59387 3.81332 14.7479V24.2521C3.81332 30.4061 9.09039 35.395 15.6 35.395C22.1096 35.395 27.3867 30.4061 27.3867 24.2521ZM15.6 0C6.98435 0 0 6.60286 0 14.7479V24.2521C0 32.3971 6.98435 39 15.6 39C24.2156 39 31.2 32.3971 31.2 24.2521V14.7479C31.2 6.60286 24.2156 0 15.6 0Z" fill="url(#didit_gradient_react)"/>
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M27.3867 24.2521V14.7479C27.3867 8.59387 22.1096 3.60504 15.6 3.60504C9.09039 3.60504 3.81332 8.59387 3.81332 14.7479V24.2521C3.81332 30.4061 9.09039 35.395 15.6 35.395C22.1096 35.395 27.3867 30.4061 27.3867 24.2521ZM15.6 0C6.98435 0 0 6.60286 0 14.7479V24.2521C0 32.3971 6.98435 39 15.6 39C24.2156 39 31.2 32.3971 31.2 24.2521V14.7479C31.2 6.60286 24.2156 0 15.6 0Z"
+                fill="url(#didit_gradient_react)"
+              />
               <defs>
                 <linearGradient id="didit_gradient_react" x1="15.6" y1="0" x2="1.43" y2="35.64" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#493dd1"/>
-                  <stop offset="0.5" stopColor="#2667ff"/>
-                  <stop offset="1" stopColor="#9ecffb"/>
+                  <stop stopColor="#493dd1" />
+                  <stop offset="0.5" stopColor="#2667ff" />
+                  <stop offset="1" stopColor="#9ecffb" />
                 </linearGradient>
               </defs>
             </svg>
@@ -410,6 +419,33 @@ function App() {
 
             <div className="info-box">
               Using test UniLink: <code>didit.me</code>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="unilink-vendor-data" style={{ display: "flex", alignItems: "center", gap: "0.375rem" }}>
+                Vendor Data <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(optional)</span>
+                <span className="vendor-data-hint" tabIndex={0}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" style={{ verticalAlign: "middle" }}>
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span className="vendor-data-tooltip">
+                    Enable <strong>&quot;Allow vendor data without API key&quot;</strong> in your workflow settings on the{" "}
+                    <a href="https://business.didit.me" target="_blank" rel="noreferrer">
+                      Didit Console
+                    </a>{" "}
+                    to use this option.
+                  </span>
+                </span>
+              </label>
+              <input
+                type="text"
+                id="unilink-vendor-data"
+                placeholder="e.g., user-123 or order-456"
+                value={unilinkVendorData}
+                onChange={(e) => setUnilinkVendorData(e.target.value)}
+              />
             </div>
 
             <button className="btn" onClick={startVerification} disabled={isLoading}>

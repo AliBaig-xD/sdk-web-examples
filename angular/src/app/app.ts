@@ -47,7 +47,7 @@ export class App implements OnInit, AfterViewInit {
   workflowId = '7d260a07-58f7-4e10-a24c-580ec401e0cb';
   apiKey = 'W_gHSbmpd_A6T_XFN4BT8p4jHEsIJ7dL82PXYKBGupA';
   workflowLoading = false;
-  
+
   // Button disabled flags (like vanilla's btn.disabled)
   unilinkBtnDisabled = false;
   workflowBtnDisabled = false;
@@ -74,6 +74,8 @@ export class App implements OnInit, AfterViewInit {
   portraitImageBase64 = '';
 
   sessionMetadata = '';
+
+  unilinkVendorData = '';
 
   embeddedModeUnilink = false;
   embeddedModeWorkflow = false;
@@ -158,9 +160,12 @@ export class App implements OnInit, AfterViewInit {
   }
 
   startVerification() {
-    // Like vanilla line 2161: btn.disabled = true
     this.unilinkBtnDisabled = true;
     this.result = null;
+    const trimmed = this.unilinkVendorData.trim();
+    const url = trimmed
+      ? `${UNILINK_URL}?vendor_data=${encodeURIComponent(trimmed)}`
+      : UNILINK_URL;
     const config: {
       loggingEnabled: boolean;
       showExitConfirmation: boolean;
@@ -176,7 +181,7 @@ export class App implements OnInit, AfterViewInit {
       config.embeddedContainerId = 'embedded-container';
     }
     DiditSdk.shared.startVerification({
-      url: UNILINK_URL,
+      url,
       configuration: config,
     });
   }
@@ -338,7 +343,10 @@ export class App implements OnInit, AfterViewInit {
         config.embedded = true;
         config.embeddedContainerId = 'embedded-container';
       }
-      console.log('[Angular Demo] Calling startVerification with URL:', verificationUrl);
+      console.log(
+        '[Angular Demo] Calling startVerification with URL:',
+        verificationUrl
+      );
       DiditSdk.shared.startVerification({
         url: verificationUrl,
         configuration: config,
@@ -378,5 +386,4 @@ export class App implements OnInit, AfterViewInit {
     if (data.nextStep) parts.push(`next: ${data.nextStep}`);
     return parts.length > 0 ? parts.join(' | ') : null;
   }
-
 }

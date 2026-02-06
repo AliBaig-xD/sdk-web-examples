@@ -52,6 +52,8 @@ const workflowLoading = ref(false);
 const unilinkBtnDisabled = ref(false);
 const workflowBtnDisabled = ref(false);
 
+const unilinkVendorData = ref("");
+
 const embeddedModeUnilink = ref(false);
 const embeddedModeWorkflow = ref(false);
 const embeddedContainerRef = ref<HTMLDivElement | null>(null);
@@ -106,9 +108,10 @@ function prepareEmbeddedContainer() {
 }
 
 function startVerification() {
-  // Like vanilla line 2161: btn.disabled = true
   unilinkBtnDisabled.value = true;
   result.value = null;
+  const trimmed = unilinkVendorData.value.trim();
+  const url = trimmed ? `${UNILINK_URL}?vendor_data=${encodeURIComponent(trimmed)}` : UNILINK_URL;
   const config: { loggingEnabled: boolean; showExitConfirmation: boolean; embedded?: boolean; embeddedContainerId?: string } = {
     loggingEnabled: true,
     showExitConfirmation: !embeddedModeUnilink.value
@@ -118,7 +121,7 @@ function startVerification() {
     config.embedded = true;
     config.embeddedContainerId = "embedded-container";
   }
-  DiditSdk.shared.startVerification({ url: UNILINK_URL, configuration: config });
+  DiditSdk.shared.startVerification({ url, configuration: config });
 }
 
 function getContactDetails() {
@@ -358,6 +361,24 @@ function formatEventData(data?: VerificationEventData) {
         <p>Start verification using a UniLink URL. No backend required - the simplest integration method.</p>
 
         <div class="info-box">Using test UniLink: <code>didit.me</code></div>
+
+        <div class="form-group">
+          <label for="unilink-vendor-data" style="display: flex; align-items: center; gap: 0.375rem">
+            Vendor Data <span style="color: var(--text-muted); font-weight: 400">(optional)</span>
+            <span class="vendor-data-hint" tabindex="0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="vertical-align: middle">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span class="vendor-data-tooltip"
+                >Enable <strong>"Allow vendor data without API key"</strong> in your workflow settings on the
+                <a href="https://business.didit.me" target="_blank" rel="noreferrer">Didit Console</a> to use this option.</span
+              >
+            </span>
+          </label>
+          <input type="text" id="unilink-vendor-data" v-model="unilinkVendorData" placeholder="e.g., user-123 or order-456" />
+        </div>
 
         <button class="btn" @click="startVerification" :disabled="unilinkBtnDisabled || workflowBtnDisabled">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1369,6 +1390,55 @@ footer {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
+.vendor-data-hint {
+  position: relative;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+.vendor-data-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: normal;
+  width: 260px;
+  line-height: 1.5;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+  pointer-events: auto;
+}
+.vendor-data-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(245, 158, 11, 0.3);
+}
+.vendor-data-tooltip a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.vendor-data-tooltip strong {
+  color: #f59e0b;
+}
+.vendor-data-hint:hover .vendor-data-tooltip,
+.vendor-data-hint:focus .vendor-data-tooltip,
+.vendor-data-hint:focus-within .vendor-data-tooltip {
+  display: block;
+}
+
 .info-box code {
   background: rgba(0, 0, 0, 0.3);
   padding: 0.125rem 0.375rem;
